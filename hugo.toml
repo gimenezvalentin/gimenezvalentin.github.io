@@ -13,7 +13,7 @@ theme = "PaperMod"
     [params.profileMode]
         enabled = true
         title = "Hola, soy Valentin Gimenez"
-        subtitle = "Programador Python | Especialista en Automatización y Backend"
+        subtitle = "Programador Python | Espeacialista en IA y análisis de datos"
         imageUrl = "images/image_cv.jpeg" # Opcional
         
         # AQUÍ VAN TUS PROYECTOS (Botones interactivos)
