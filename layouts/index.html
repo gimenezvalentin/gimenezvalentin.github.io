@@ -1,0 +1,300 @@
+{{- define "main" }}
+{{- $hero := site.Params.hero }}
+{{- $email := "" }}
+{{- range site.Params.socialIcons }}{{ if eq (lower .name) "email" }}{{ $email = strings.TrimPrefix "mailto:" .url }}{{ end }}{{ end }}
+
+{{- /* ------------------------------------------------------------------ */}}
+{{- /* Hero                                                                */}}
+{{- /* ------------------------------------------------------------------ */}}
+<section class="vg-hero" id="inicio">
+    <div class="vg-hero__grid">
+        <div class="vg-hero__intro">
+            {{- with $hero.eyebrow }}<p class="vg-eyebrow">{{ . }}</p>{{ end }}
+            <h1 class="vg-hero__name">{{ $hero.greeting | default "Hola, soy" }} <em>{{ $hero.name | default site.Title }}</em></h1>
+            {{- with $hero.role }}<p class="vg-hero__role">{{ . | markdownify }}</p>{{ end }}
+            {{- with $hero.pitch }}<p class="vg-hero__pitch">{{ . | markdownify }}</p>{{ end }}
+
+            {{- with $hero.focus }}
+            <ul class="vg-chips">
+                {{- range . }}<li>{{ . }}</li>{{ end }}
+            </ul>
+            {{- end }}
+
+            <div class="vg-hero__actions">
+                <a class="vg-btn vg-btn--primary" href="#stack">
+                    Ver mi stack de IA
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14" />
+                        <path d="m13 6 6 6-6 6" />
+                    </svg>
+                </a>
+                <a class="vg-btn vg-btn--ghost" href="#cv">Currículum</a>
+                <a class="vg-btn vg-btn--ghost" href="#proyectos">Proyectos</a>
+            </div>
+        </div>
+
+        {{- with $hero.image }}
+        <div class="vg-hero__portrait">
+            <img src="{{ . | relURL }}" alt="Foto de {{ $hero.name | default site.Title }}" width="210" height="210" fetchpriority="high" decoding="async" draggable="false">
+            {{- with $hero.availability }}
+            <span class="vg-hero__badge"><i aria-hidden="true"></i>{{ . }}</span>
+            {{- end }}
+        </div>
+        {{- end }}
+    </div>
+</section>
+
+{{- /* ------------------------------------------------------------------ */}}
+{{- /* Stack de IA y automatización — chips que despliegan una tarjeta      */}}
+{{- /* ------------------------------------------------------------------ */}}
+{{- with site.Params.stack }}
+<section class="vg-section vg-section--tight" id="stack">
+    <div class="vg-section__head vg-reveal">
+        <p class="vg-eyebrow">{{ .eyebrow | default "IA y automatización" }}</p>
+        <h2 class="vg-section__title">{{ .title }}</h2>
+        {{- with .lead }}<p class="vg-section__lead">{{ . | markdownify }}</p>{{ end }}
+    </div>
+
+    {{- with .tools }}
+    <div class="vg-stack vg-reveal">
+        <div class="vg-stack__chips">
+            {{- range $i, $tool := . }}
+            <button type="button" class="vg-chip" aria-expanded="false" aria-controls="vg-tool-{{ $i }}" data-target="vg-tool-{{ $i }}">
+                {{ $tool.name }}
+            </button>
+            {{- end }}
+        </div>
+
+        <p class="vg-stack__hint">Tocá una herramienta para ver cómo la uso.</p>
+
+        <div class="vg-stack__panels" id="vg-stack-panels">
+            <div class="vg-stack__panels-inner">
+                {{- range $i, $tool := . }}
+                <article class="vg-tool" id="vg-tool-{{ $i }}">
+                    <div class="vg-tool__head">
+                        <h3 class="vg-tool__name">{{ $tool.name }}</h3>
+                        {{- with $tool.tag }}<span class="vg-card__tag">{{ . }}</span>{{ end }}
+                    </div>
+                    {{- with $tool.description }}<p class="vg-tool__text">{{ . }}</p>{{ end }}
+                </article>
+                {{- end }}
+            </div>
+        </div>
+    </div>
+    {{- end }}
+</section>
+{{- end }}
+
+{{- /* ------------------------------------------------------------------ */}}
+{{- /* Currículum                                                          */}}
+{{- /*                                                                     */}}
+{{- /* Para publicar el CV: copiar el PDF en  static/cv/  con el nombre    */}}
+{{- /* indicado en params.cv.file (por defecto cv-valentin-gimenez.pdf).   */}}
+{{- /* El botón de descarga se activa solo cuando el archivo existe.       */}}
+{{- /* ------------------------------------------------------------------ */}}
+{{- with site.Params.cv }}
+{{- $file := .file | default "/cv/cv-valentin-gimenez.pdf" }}
+{{- $exists := fileExists (printf "static%s" $file) }}
+<section class="vg-section vg-section--compact" id="cv">
+    <div class="vg-section__head vg-reveal">
+        <p class="vg-eyebrow">{{ .eyebrow | default "Currículum" }}</p>
+        <h2 class="vg-section__title">{{ .title | default "Mi CV" }}</h2>
+    </div>
+
+    <div class="vg-cv {{ if not $exists }}vg-cv--empty{{ end }} vg-reveal">
+        <span class="vg-cv__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6" />
+                <path d="M9 15h6" />
+                <path d="M9 11h3" />
+            </svg>
+        </span>
+        <div class="vg-cv__body">
+            <h3 class="vg-cv__title">{{ if $exists }}{{ .availableTitle | default "Currículum en PDF" }}{{ else }}{{ .pendingTitle | default "Currículum a pedido" }}{{ end }}</h3>
+            <p class="vg-cv__text">{{ if $exists }}{{ .availableText }}{{ else }}{{ .pendingText }}{{ end }}</p>
+        </div>
+        {{- if $exists }}
+        <a class="vg-btn vg-btn--primary vg-btn--sm" href="{{ $file | relURL }}" download>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M12 15V3" />
+            </svg>
+            Descargar CV
+        </a>
+        {{- else if $email }}
+        <a class="vg-btn vg-btn--outline vg-btn--sm" href="mailto:{{ $email }}?subject=Solicitud%20de%20CV">Pedir mi CV por email</a>
+        {{- end }}
+    </div>
+</section>
+{{- end }}
+
+{{- /* ------------------------------------------------------------------ */}}
+{{- /* Proyectos — banda azul a todo el ancho                              */}}
+{{- /* ------------------------------------------------------------------ */}}
+{{- with site.Params.projects }}
+<section class="vg-section vg-band vg-band--blue" id="proyectos">
+    <div class="vg-section__head vg-reveal">
+        <p class="vg-eyebrow">{{ .eyebrow | default "Trabajo" }}</p>
+        <h2 class="vg-section__title">{{ .title }}</h2>
+        {{- with .lead }}<p class="vg-section__lead">{{ . | markdownify }}</p>{{ end }}
+    </div>
+
+    {{- with .items }}
+    <div class="vg-grid">
+        {{- range $i, $item := . }}
+        <article class="vg-card vg-reveal" style="transition-delay: {{ mul $i 70 }}ms">
+            <span class="vg-card__index">{{ printf "%02d" (add $i 1) }}</span>
+            <h3 class="vg-card__title">
+                <a href="{{ trim $item.url " " }}" target="_blank" rel="noopener noreferrer">{{ $item.name }}</a>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <path d="M15 3h6v6" />
+                    <path d="M10 14 21 3" />
+                </svg>
+            </h3>
+            {{- with $item.description }}<p class="vg-card__text">{{ . }}</p>{{ end }}
+            {{- with $item.tag }}<span class="vg-card__tag">{{ . }}</span>{{ end }}
+        </article>
+        {{- end }}
+    </div>
+    {{- end }}
+</section>
+{{- end }}
+
+{{- /* ------------------------------------------------------------------ */}}
+{{- /* Contacto                                                            */}}
+{{- /* ------------------------------------------------------------------ */}}
+<section class="vg-section" id="contacto">
+    <div class="vg-section__head vg-reveal">
+        <p class="vg-eyebrow">Contacto</p>
+        <h2 class="vg-section__title">{{ site.Params.contact.title | default "Hablemos" }}</h2>
+        {{- with site.Params.contact.lead }}<p class="vg-section__lead">{{ . | markdownify }}</p>{{ end }}
+    </div>
+
+    <div class="vg-contact vg-reveal">
+        {{- with $email }}
+        <div class="vg-contact__text">
+            <a class="vg-btn vg-btn--primary" href="mailto:{{ . }}">
+                <svg viewBox="0 0 24 21" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
+                </svg>
+                Escribime
+            </a>
+            <button type="button" class="vg-btn vg-btn--outline vg-copy" data-email="{{ . }}" data-label="{{ . }}" title="Copiar el email">{{ . }}</button>
+        </div>
+        {{- end }}
+        {{- partial "social_icons.html" (dict "align" "") }}
+    </div>
+</section>
+
+<script>
+    (function () {
+        // Aparición progresiva de las secciones al hacer scroll
+        var revealables = document.querySelectorAll('.vg-reveal');
+        if (!('IntersectionObserver' in window)) {
+            revealables.forEach(function (el) { el.classList.add('vg-in'); });
+        } else {
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('vg-in');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+            revealables.forEach(function (el) { observer.observe(el); });
+        }
+
+        // Chips del stack: abren una tarjeta con el detalle de la herramienta
+        var chips = document.querySelectorAll('.vg-chip');
+        var panels = document.getElementById('vg-stack-panels');
+        if (chips.length && panels) {
+            var tools = panels.querySelectorAll('.vg-tool');
+            var close = function () {
+                chips.forEach(function (c) { c.setAttribute('aria-expanded', 'false'); });
+                tools.forEach(function (t) { t.classList.remove('is-open'); });
+                panels.classList.remove('is-open');
+            };
+
+            chips.forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    var wasOpen = chip.getAttribute('aria-expanded') === 'true';
+                    var target = document.getElementById(chip.dataset.target);
+                    close();
+                    if (!wasOpen && target) {
+                        chip.setAttribute('aria-expanded', 'true');
+                        target.classList.add('is-open');
+                        panels.classList.add('is-open');
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') { close(); }
+            });
+        }
+
+        // Resalta en el menú la sección visible
+        var links = {};
+        document.querySelectorAll('#menu a').forEach(function (a) {
+            var hash = (a.getAttribute('href') || '').split('#')[1];
+            if (hash) { links[hash] = a.querySelector('span') || a; }
+        });
+        var sections = Object.keys(links)
+            .map(function (id) { return document.getElementById(id); })
+            .filter(Boolean);
+
+        if (sections.length && 'IntersectionObserver' in window) {
+            var spy = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    var el = links[entry.target.id];
+                    if (el) { el.classList.toggle('vg-active', entry.isIntersecting); }
+                });
+            }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+            sections.forEach(function (s) { spy.observe(s); });
+        }
+
+        // Copiar el email al portapapeles (con alternativa si el navegador lo bloquea)
+        var copy = document.querySelector('.vg-copy');
+        if (copy) {
+            var flash = function (text) {
+                copy.textContent = text;
+                copy.dataset.copied = 'true';
+                setTimeout(function () {
+                    copy.textContent = copy.dataset.label;
+                    copy.dataset.copied = 'false';
+                }, 1600);
+            };
+
+            var legacyCopy = function (value) {
+                var area = document.createElement('textarea');
+                area.value = value;
+                area.setAttribute('readonly', '');
+                area.style.position = 'fixed';
+                area.style.opacity = '0';
+                document.body.appendChild(area);
+                area.select();
+                var done = false;
+                try { done = document.execCommand('copy'); } catch (e) { done = false; }
+                document.body.removeChild(area);
+                return done;
+            };
+
+            copy.addEventListener('click', function () {
+                var value = copy.dataset.email;
+                var fallback = function () {
+                    flash(legacyCopy(value) ? 'Copiado' : 'Copialo a mano');
+                };
+                if (navigator.clipboard && window.isSecureContext && document.hasFocus()) {
+                    navigator.clipboard.writeText(value).then(function () { flash('Copiado'); }, fallback);
+                } else {
+                    fallback();
+                }
+            });
+        }
+    })();
+</script>
+{{- end }}{{- /* end main */ -}}

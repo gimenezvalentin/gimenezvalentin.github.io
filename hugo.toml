@@ -1,35 +1,123 @@
 baseURL = "https://gimenezvalentin.github.io/"
-languageCode = "es-es"
+locale = "es-AR"
+defaultContentLanguage = "es"
 title = "Portfolio | Valentin Gimenez"
 theme = "PaperMod"
+enableRobotsTXT = true
 
+# El sitio es una sola portada, sin blog: taxonomias y feeds RSS generaban
+# paginas vacias (/categories, /tags, index.xml) que ademas no compilan con
+# Hugo >= 0.158 porque PaperMod usa site.Author en su rss.xml.
+disableKinds = ["taxonomy", "term", "rss"]
 
 [params]
-    defaultTheme = "dark" # "light" o "auto" o "dark"
-    disableThemeToggle = true
-    customCSS = ["css/extended.css"]
+    env = "production"
+    defaultTheme = "auto"      # "light", "dark" o "auto" (sigue la preferencia del sistema)
+    disableThemeToggle = false # el visitante puede cambiar de tema
+    description = "Portfolio de Valentín Gimenez: programador Python y mentor técnico en automatización e IA aplicada a los procesos de trabajo. Agentes de IA y workflows con Claude Cowork, Copilot Studio, Power Automate, ChatGPT Work y n8n."
+    keywords = ["Valentin Gimenez", "automatización", "agentes de IA", "n8n", "Power Automate", "Copilot Studio", "Claude Cowork", "Python", "análisis de datos"]
+    images = ["images/image_cv.jpeg"]  # imagen usada al compartir el link en redes
 
-    # Configuración del Perfil
-    [params.profileMode]
-        enabled = true
-        title = "Hola, soy Valentin Gimenez"
-        subtitle = "Programador Python | Espeacialista en IA y análisis de datos"
-        imageUrl = "images/image_cv.jpeg" # Opcional
-        
-        # AQUÍ VAN TUS PROYECTOS (Botones interactivos)
-        [[params.profileMode.buttons]]
-            name = "📊 Analisis de Datos con Pandas - Linea 144"
+    [params.label]
+        text = "Valentín Gimenez"  # texto del logo en la barra superior
+
+    # ----------------------------------------------------------------------
+    # Portada
+    # ----------------------------------------------------------------------
+    [params.hero]
+        eyebrow = "Automatización · IA · Python"
+        greeting = "Hola, soy"
+        name = "Valentín Gimenez"
+        role = "Programador Python · Mentor técnico en automatización e IA aplicada a los procesos de trabajo"
+        pitch = "Diseño y construyo Agentes de IA y workflows eficientes, estables y escalables, para llevar la IA del experimento al proceso real de trabajo."
+        image = "images/image_cv.jpeg"
+        availability = "Disponible para proyectos"
+        focus = [
+            "Agentes de IA",
+            "Workflows escalables",
+            "Mentoría técnica",
+            "Análisis de datos",
+        ]
+
+    # ----------------------------------------------------------------------
+    # Stack de IA y automatización
+    # ----------------------------------------------------------------------
+    [params.stack]
+        eyebrow = "IA y automatización"
+        title = "Stack y herramientas principales"
+        lead = "Mentor técnico en **automatización e IA aplicada a los procesos de trabajo**. Creación de Agentes de IA y workflows eficientes, estables y escalables."
+
+        [[params.stack.tools]]
+            name = "Claude Cowork"
+            description = "Agentes de IA sobre el trabajo real del equipo: tareas de varios pasos, documentos y contexto propio."
+            tag = "Agentes"
+        [[params.stack.tools]]
+            name = "Copilot Studio"
+            description = "Copilotos y agentes conversacionales integrados al ecosistema Microsoft 365."
+            tag = "Agentes"
+        [[params.stack.tools]]
+            name = "Power Automate"
+            description = "Automatización de procesos internos y flujos entre aplicaciones corporativas."
+            tag = "Workflows"
+        [[params.stack.tools]]
+            name = "ChatGPT Work"
+            description = "IA aplicada al trabajo diario: asistentes, prompts y tareas asistidas por modelos."
+            tag = "IA aplicada"
+        [[params.stack.tools]]
+            name = "n8n"
+            description = "Orquestación de workflows e integraciones entre APIs y servicios, con lógica a medida."
+            tag = "Workflows"
+
+    # ----------------------------------------------------------------------
+    # Proyectos
+    # ----------------------------------------------------------------------
+    [params.projects]
+        eyebrow = "Trabajo"
+        title = "Proyectos"
+        lead = "Una selección de trabajos en datos, visión por computadora y algoritmos."
+
+        [[params.projects.items]]
+            name = "Análisis de datos con Pandas — Línea 144"
+            description = "Exploración y análisis de los llamados a la Línea 144 con Python y Pandas."
+            tag = "Python · Pandas"
             url = "https://colab.research.google.com/drive/1_L0h9xh2kAxrzZzP-BorO5Wq6ZwX6aif"
-        [[params.profileMode.buttons]]
-            name = "🗃️ Clasificador de Imagenes con IA (Yolo)"
+        [[params.projects.items]]
+            name = "Clasificador de imágenes con IA (YOLO)"
+            description = "Detección y clasificación de imágenes con YOLO como trabajo integrador."
+            tag = "Visión por computadora"
             url = "https://gitlab.com/gimenezvalentin99/tp-entorno-2024-c-3-bousono-gimenez"
-
-        [[params.profileMode.buttons]]
-            name = "🎛️ Grafos dirigidos + BFS"
+        [[params.projects.items]]
+            name = "Grafos dirigidos + BFS"
+            description = "Implementación de grafos dirigidos y recorrido en anchura sobre casos prácticos."
+            tag = "Algoritmos"
             url = "https://colab.research.google.com/drive/1i86ASFEyFCA7pSn6WLUzl34mBzJbM9Pv"
-        
 
-    # Iconos de contacto abajo
+    # ----------------------------------------------------------------------
+    # Currículum
+    #
+    # Para publicarlo: copiar el PDF en  static/cv/  con el nombre indicado
+    # en "file". El botón de descarga aparece solo cuando el archivo existe;
+    # mientras tanto se muestra el estado "a pedido" con un mailto.
+    # ----------------------------------------------------------------------
+    [params.cv]
+        eyebrow = "Currículum"
+        title = "Mi CV"
+        file = "/cv/Valentin_Gimenez_CV_Programacion_IA_2.pdf"
+        availableTitle = "Currículum en PDF"
+        availableText = "Experiencia, formación y herramientas, en un PDF listo para descargar."
+        pendingTitle = "Currículum a pedido"
+        pendingText = "Estoy actualizando la versión en PDF. Mientras tanto te lo envío por email en el momento."
+
+    # ----------------------------------------------------------------------
+    # Contacto
+    # ----------------------------------------------------------------------
+    [params.contact]
+        title = "Hablemos"
+        lead = "Si tenés un proceso que se puede automatizar o te interesa mi perfil, escribime."
+
+    # ----------------------------------------------------------------------
+    # Redes
+    # ----------------------------------------------------------------------
     [[params.socialIcons]]
         name = "linkedin"
         url = "https://www.linkedin.com/in/valentín-giménez-73b35b269"
@@ -38,4 +126,28 @@ theme = "PaperMod"
         url = "https://github.com/gimenezvalentin"
     [[params.socialIcons]]
         name = "email"
-        url = "mailto:valentíngimenez.dev@gmail.com"
+        url = "mailto:valentingimenez.dev@gmail.com"
+
+# --------------------------------------------------------------------------
+# Menú de navegación (ancla a las secciones de la portada)
+# --------------------------------------------------------------------------
+[[menu.main]]
+    identifier = "stack"
+    name = "Stack"
+    url = "/#stack"
+    weight = 10
+[[menu.main]]
+    identifier = "cv"
+    name = "CV"
+    url = "/#cv"
+    weight = 20
+[[menu.main]]
+    identifier = "proyectos"
+    name = "Proyectos"
+    url = "/#proyectos"
+    weight = 30
+[[menu.main]]
+    identifier = "contacto"
+    name = "Contacto"
+    url = "/#contacto"
+    weight = 40
