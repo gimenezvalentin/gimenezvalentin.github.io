@@ -1,165 +1,178 @@
 {{- define "main" }}
-{{- $hero := site.Params.hero }}
+{{- $intro := site.Params.intro }}
+{{- $chat := site.Params.chat }}
 {{- $email := "" }}
-{{- range site.Params.socialIcons }}{{ if eq (lower .name) "email" }}{{ $email = strings.TrimPrefix "mailto:" .url }}{{ end }}{{ end }}
+{{- $linkedin := "" }}
+{{- $github := "" }}
+{{- range site.Params.socialIcons }}
+{{- if eq (lower .name) "email" }}{{ $email = strings.TrimPrefix "mailto:" .url }}{{ end }}
+{{- if eq (lower .name) "linkedin" }}{{ $linkedin = .url }}{{ end }}
+{{- if eq (lower .name) "github" }}{{ $github = .url }}{{ end }}
+{{- end }}
+{{- $cvFile := site.Params.cv.file | default "" }}
+{{- $cvExists := and $cvFile (fileExists (printf "static%s" $cvFile)) }}
 
 {{- /* ------------------------------------------------------------------ */}}
-{{- /* Hero                                                                */}}
+{{- /* Presentación                                                        */}}
 {{- /* ------------------------------------------------------------------ */}}
-<section class="vg-hero" id="inicio">
-    <div class="vg-hero__grid">
-        <div class="vg-hero__intro">
-            {{- with $hero.eyebrow }}<p class="vg-eyebrow">{{ . }}</p>{{ end }}
-            <h1 class="vg-hero__name">{{ $hero.greeting | default "Hola, soy" }} <em>{{ $hero.name | default site.Title }}</em></h1>
-            {{- with $hero.role }}<p class="vg-hero__role">{{ . | markdownify }}</p>{{ end }}
-            {{- with $hero.pitch }}<p class="vg-hero__pitch">{{ . | markdownify }}</p>{{ end }}
+<section class="vg-intro" id="inicio">
+    {{- with $intro.kicker }}<p class="vg-kicker">{{ . }}</p>{{ end }}
+    <h1 class="vg-intro__hello">{{ $intro.greeting | default "Hola." }}</h1>
 
-            {{- with $hero.focus }}
-            <ul class="vg-chips">
+    {{- range $intro.paragraphs }}
+    <p class="vg-intro__text">{{ . | markdownify }}</p>
+    {{- end }}
+
+    {{- with $intro.now }}
+    <p class="vg-intro__now"><span>Ahora</span> {{ . }}</p>
+    {{- end }}
+
+    <p class="vg-intro__actions">
+        {{- if $cvExists }}
+        <a class="vg-btn vg-btn--primary vg-btn--cv" href="{{ $cvFile | relURL }}" download>{{ partial "vg-icon.html" "download" }}Descargar CV</a>
+        {{- end }}
+        {{- with $linkedin }}
+        <a class="vg-btn" href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ partial "vg-icon.html" "linkedin" }}LinkedIn</a>
+        {{- end }}
+        {{- with $github }}
+        <a class="vg-btn" href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ partial "vg-icon.html" "github" }}GitHub</a>
+        {{- end }}
+        {{- with $email }}
+        <a class="vg-btn" href="mailto:{{ . }}">{{ partial "vg-icon.html" "mail" }}Email</a>
+        {{- end }}
+    </p>
+
+    {{- with $chat.endpoint }}
+    <form class="vg-ask" data-vg-ask>
+        <label class="vg-ask__label" for="vg-ask-input">¿Querés saber algo puntual? Preguntale a mi agente de IA.</label>
+        <div class="vg-ask__row">
+            <input id="vg-ask-input" class="vg-ask__input" type="text" maxlength="500" autocomplete="off" placeholder="Por ejemplo: ¿qué automatizaciones hizo?">
+            <button class="vg-ask__send" type="submit" aria-label="Preguntar">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                </svg>
+            </button>
+        </div>
+        {{- with $chat.suggestions }}
+        <div class="vg-ask__suggestions">
+            {{- range . }}<button type="button" class="vg-ask__chip" data-question="{{ . }}">{{ . }}</button>{{ end }}
+        </div>
+        {{- end }}
+    </form>
+    {{- end }}
+</section>
+
+{{- /* ------------------------------------------------------------------ */}}
+{{- /* Stack: carrusel de logos                                            */}}
+{{- /* ------------------------------------------------------------------ */}}
+{{- with site.Params.stack }}
+<section class="vg-section" id="stack">
+    <h2 class="vg-section__title">{{ .title | default "Stack" }}</h2>
+    {{- with .lead }}<p class="vg-section__lead">{{ . }}</p>{{ end }}
+
+    <div class="vg-marquee" data-vg-marquee>
+        {{- range $r, $row := .rows }}
+        <div class="vg-marquee__row{{ if modBool $r 2 }}{{ else }} vg-marquee__row--reverse{{ end }}">
+            {{- range $copy := slice 0 1 }}
+            <ul class="vg-marquee__track"{{ if $copy }} aria-hidden="true"{{ else }} aria-label="{{ $row.label }}"{{ end }}>
+                {{- range $row.items }}
+                <li class="vg-logo">{{ with .icon }}{{ partial "vg-icon.html" . }}{{ end }}<span>{{ .name }}</span></li>
+                {{- end }}
+            </ul>
+            {{- end }}
+        </div>
+        {{- end }}
+        <button type="button" class="vg-marquee__toggle" data-vg-marquee-toggle>Pausar</button>
+    </div>
+
+    {{- with .extra }}<p class="vg-more">{{ . }}</p>{{ end }}
+</section>
+{{- end }}
+
+{{- /* ------------------------------------------------------------------ */}}
+{{- /* Recorrido: tarjetas con pop-up                                      */}}
+{{- /* ------------------------------------------------------------------ */}}
+{{- with site.Params.timeline }}
+<section class="vg-section" id="recorrido">
+    <h2 class="vg-section__title">Recorrido</h2>
+    <ol class="vg-cards">
+        {{- range $i, $t := . }}
+        {{- $id := printf "recorrido-%d" (add $i 1) }}
+        <li class="vg-card{{ if $t.current }} vg-card--current{{ end }}">
+            <p class="vg-card__meta">{{ $t.when }}</p>
+            <h3 class="vg-card__title">{{ $t.what }}</h3>
+            {{- with $t.where }}<p class="vg-card__sub">{{ . }}</p>{{ end }}
+            {{- with $t.note }}<p class="vg-card__text">{{ . }}</p>{{ end }}
+            {{- if or $t.details $t.tools }}
+            <button type="button" class="vg-card__open" command="show-modal" commandfor="{{ $id }}">Ver detalle<span aria-hidden="true"> +</span></button>
+            <dialog class="vg-modal" id="{{ $id }}" closedby="any" aria-labelledby="{{ $id }}-title">
+                <form method="dialog" class="vg-modal__close"><button type="submit" aria-label="Cerrar" autofocus>{{ partial "vg-icon.html" "close" }}</button></form>
+                <p class="vg-modal__meta">{{ $t.when }}{{ with $t.where }} · {{ . }}{{ end }}</p>
+                <h1 class="vg-modal__title" id="{{ $id }}-title">{{ $t.what }}</h1>
+                {{- with $t.details }}
+                <ul class="vg-modal__list">
+                    {{- range . }}<li>{{ . }}</li>{{ end }}
+                </ul>
+                {{- end }}
+                {{- with $t.tools }}
+                <ul class="vg-tags" aria-label="Herramientas">
+                    {{- range . }}<li>{{ . }}</li>{{ end }}
+                </ul>
+                {{- end }}
+            </dialog>
+            {{- end }}
+        </li>
+        {{- end }}
+    </ol>
+    {{- if $cvExists }}
+    <p class="vg-more">El detalle completo está en mi <a href="{{ $cvFile | relURL }}" download>CV en PDF</a>.</p>
+    {{- end }}
+</section>
+{{- end }}
+
+{{- /* ------------------------------------------------------------------ */}}
+{{- /* Proyectos: tarjetas con pop-up                                      */}}
+{{- /* ------------------------------------------------------------------ */}}
+{{- with site.Params.projects }}
+<section class="vg-section" id="proyectos">
+    <h2 class="vg-section__title">{{ .title | default "Proyectos" }}</h2>
+    {{- with .lead }}<p class="vg-section__lead">{{ . | markdownify }}</p>{{ end }}
+
+    <ol class="vg-cards">
+        {{- range $i, $p := .items }}
+        {{- $id := printf "proyecto-%d" (add $i 1) }}
+        <li class="vg-card">
+            <p class="vg-card__meta">{{ printf "%02d" (add $i 1) }}{{ with $p.kind }} · {{ . }}{{ end }}</p>
+            <h3 class="vg-card__title">{{ $p.name }}</h3>
+            {{- with $p.problem }}<p class="vg-card__text">{{ . | markdownify }}</p>{{ end }}
+            {{- with $p.tech }}
+            <ul class="vg-tags" aria-label="Tecnologías">
                 {{- range . }}<li>{{ . }}</li>{{ end }}
             </ul>
             {{- end }}
-
-            <div class="vg-hero__actions">
-                <a class="vg-btn vg-btn--primary" href="#stack">
-                    Ver mi stack de IA
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M5 12h14" />
-                        <path d="m13 6 6 6-6 6" />
-                    </svg>
-                </a>
-                <a class="vg-btn vg-btn--ghost" href="#cv">Currículum</a>
-                <a class="vg-btn vg-btn--ghost" href="#proyectos">Proyectos</a>
-            </div>
-        </div>
-
-        {{- with $hero.image }}
-        <div class="vg-hero__portrait">
-            <img src="{{ . | relURL }}" alt="Foto de {{ $hero.name | default site.Title }}" width="210" height="210" fetchpriority="high" decoding="async" draggable="false">
-            {{- with $hero.availability }}
-            <span class="vg-hero__badge"><i aria-hidden="true"></i>{{ . }}</span>
-            {{- end }}
-        </div>
-        {{- end }}
-    </div>
-</section>
-
-{{- /* ------------------------------------------------------------------ */}}
-{{- /* Stack de IA y automatización — chips que despliegan una tarjeta      */}}
-{{- /* ------------------------------------------------------------------ */}}
-{{- with site.Params.stack }}
-<section class="vg-section vg-section--tight" id="stack">
-    <div class="vg-section__head vg-reveal">
-        <p class="vg-eyebrow">{{ .eyebrow | default "IA y automatización" }}</p>
-        <h2 class="vg-section__title">{{ .title }}</h2>
-        {{- with .lead }}<p class="vg-section__lead">{{ . | markdownify }}</p>{{ end }}
-    </div>
-
-    {{- with .tools }}
-    <div class="vg-stack vg-reveal">
-        <div class="vg-stack__chips">
-            {{- range $i, $tool := . }}
-            <button type="button" class="vg-chip" aria-expanded="false" aria-controls="vg-tool-{{ $i }}" data-target="vg-tool-{{ $i }}">
-                {{ $tool.name }}
-            </button>
-            {{- end }}
-        </div>
-
-        <p class="vg-stack__hint">Tocá una herramienta para ver cómo la uso.</p>
-
-        <div class="vg-stack__panels" id="vg-stack-panels">
-            <div class="vg-stack__panels-inner">
-                {{- range $i, $tool := . }}
-                <article class="vg-tool" id="vg-tool-{{ $i }}">
-                    <div class="vg-tool__head">
-                        <h3 class="vg-tool__name">{{ $tool.name }}</h3>
-                        {{- with $tool.tag }}<span class="vg-card__tag">{{ . }}</span>{{ end }}
-                    </div>
-                    {{- with $tool.description }}<p class="vg-tool__text">{{ . }}</p>{{ end }}
-                </article>
+            <button type="button" class="vg-card__open" command="show-modal" commandfor="{{ $id }}">Ver caso<span aria-hidden="true"> +</span></button>
+            <dialog class="vg-modal" id="{{ $id }}" closedby="any" aria-labelledby="{{ $id }}-title">
+                <form method="dialog" class="vg-modal__close"><button type="submit" aria-label="Cerrar" autofocus>{{ partial "vg-icon.html" "close" }}</button></form>
+                <p class="vg-modal__meta">{{ printf "%02d" (add $i 1) }}{{ with $p.kind }} · {{ . }}{{ end }}</p>
+                <h1 class="vg-modal__title" id="{{ $id }}-title">{{ $p.name }}</h1>
+                <dl class="vg-modal__story">
+                    {{- with $p.problem }}<dt>El problema</dt><dd>{{ . | markdownify }}</dd>{{ end }}
+                    {{- with $p.work }}<dt>Qué hice</dt><dd>{{ . | markdownify }}</dd>{{ end }}
+                    {{- with $p.result }}<dt>Resultado</dt><dd>{{ . | markdownify }}</dd>{{ end }}
+                </dl>
+                {{- with $p.tech }}
+                <ul class="vg-tags" aria-label="Tecnologías">
+                    {{- range . }}<li>{{ . }}</li>{{ end }}
+                </ul>
                 {{- end }}
-            </div>
-        </div>
-    </div>
-    {{- end }}
-</section>
-{{- end }}
-
-{{- /* ------------------------------------------------------------------ */}}
-{{- /* Currículum                                                          */}}
-{{- /*                                                                     */}}
-{{- /* Para publicar el CV: copiar el PDF en  static/cv/  con el nombre    */}}
-{{- /* indicado en params.cv.file (por defecto cv-valentin-gimenez.pdf).   */}}
-{{- /* El botón de descarga se activa solo cuando el archivo existe.       */}}
-{{- /* ------------------------------------------------------------------ */}}
-{{- with site.Params.cv }}
-{{- $file := .file | default "/cv/cv-valentin-gimenez.pdf" }}
-{{- $exists := fileExists (printf "static%s" $file) }}
-<section class="vg-section vg-section--compact" id="cv">
-    <div class="vg-section__head vg-reveal">
-        <p class="vg-eyebrow">{{ .eyebrow | default "Currículum" }}</p>
-        <h2 class="vg-section__title">{{ .title | default "Mi CV" }}</h2>
-    </div>
-
-    <div class="vg-cv {{ if not $exists }}vg-cv--empty{{ end }} vg-reveal">
-        <span class="vg-cv__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <path d="M14 2v6h6" />
-                <path d="M9 15h6" />
-                <path d="M9 11h3" />
-            </svg>
-        </span>
-        <div class="vg-cv__body">
-            <h3 class="vg-cv__title">{{ if $exists }}{{ .availableTitle | default "Currículum en PDF" }}{{ else }}{{ .pendingTitle | default "Currículum a pedido" }}{{ end }}</h3>
-            <p class="vg-cv__text">{{ if $exists }}{{ .availableText }}{{ else }}{{ .pendingText }}{{ end }}</p>
-        </div>
-        {{- if $exists }}
-        <a class="vg-btn vg-btn--primary vg-btn--sm" href="{{ $file | relURL }}" download>
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <path d="m7 10 5 5 5-5" />
-                <path d="M12 15V3" />
-            </svg>
-            Descargar CV
-        </a>
-        {{- else if $email }}
-        <a class="vg-btn vg-btn--outline vg-btn--sm" href="mailto:{{ $email }}?subject=Solicitud%20de%20CV">Pedir mi CV por email</a>
+                {{- with $p.url }}
+                <p class="vg-modal__foot"><a class="vg-btn vg-btn--primary" href="{{ trim . " " }}" target="_blank" rel="noopener noreferrer">{{ $p.linkText | default "Ver proyecto" }} →</a></p>
+                {{- end }}
+            </dialog>
+        </li>
         {{- end }}
-    </div>
-</section>
-{{- end }}
-
-{{- /* ------------------------------------------------------------------ */}}
-{{- /* Proyectos — banda azul a todo el ancho                              */}}
-{{- /* ------------------------------------------------------------------ */}}
-{{- with site.Params.projects }}
-<section class="vg-section vg-band vg-band--blue" id="proyectos">
-    <div class="vg-section__head vg-reveal">
-        <p class="vg-eyebrow">{{ .eyebrow | default "Trabajo" }}</p>
-        <h2 class="vg-section__title">{{ .title }}</h2>
-        {{- with .lead }}<p class="vg-section__lead">{{ . | markdownify }}</p>{{ end }}
-    </div>
-
-    {{- with .items }}
-    <div class="vg-grid">
-        {{- range $i, $item := . }}
-        <article class="vg-card vg-reveal" style="transition-delay: {{ mul $i 70 }}ms">
-            <span class="vg-card__index">{{ printf "%02d" (add $i 1) }}</span>
-            <h3 class="vg-card__title">
-                <a href="{{ trim $item.url " " }}" target="_blank" rel="noopener noreferrer">{{ $item.name }}</a>
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <path d="M15 3h6v6" />
-                    <path d="M10 14 21 3" />
-                </svg>
-            </h3>
-            {{- with $item.description }}<p class="vg-card__text">{{ . }}</p>{{ end }}
-            {{- with $item.tag }}<span class="vg-card__tag">{{ . }}</span>{{ end }}
-        </article>
-        {{- end }}
-    </div>
-    {{- end }}
+    </ol>
 </section>
 {{- end }}
 
@@ -167,24 +180,13 @@
 {{- /* Contacto                                                            */}}
 {{- /* ------------------------------------------------------------------ */}}
 <section class="vg-section" id="contacto">
-    <div class="vg-section__head vg-reveal">
-        <p class="vg-eyebrow">Contacto</p>
-        <h2 class="vg-section__title">{{ site.Params.contact.title | default "Hablemos" }}</h2>
-        {{- with site.Params.contact.lead }}<p class="vg-section__lead">{{ . | markdownify }}</p>{{ end }}
-    </div>
+    <h2 class="vg-section__title">{{ site.Params.contact.title | default "Hablemos" }}</h2>
+    {{- with site.Params.contact.lead }}<p class="vg-section__lead">{{ . | markdownify }}</p>{{ end }}
 
-    <div class="vg-contact vg-reveal">
+    <div class="vg-contact">
         {{- with $email }}
-        <div class="vg-contact__text">
-            <a class="vg-btn vg-btn--primary" href="mailto:{{ . }}">
-                <svg viewBox="0 0 24 21" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                    <polyline points="22,6 12,13 2,6" />
-                </svg>
-                Escribime
-            </a>
-            <button type="button" class="vg-btn vg-btn--outline vg-copy" data-email="{{ . }}" data-label="{{ . }}" title="Copiar el email">{{ . }}</button>
-        </div>
+        <a class="vg-btn vg-btn--primary" href="mailto:{{ . }}">Escribime</a>
+        <button type="button" class="vg-btn vg-copy" data-email="{{ . }}" data-label="{{ . }}" title="Copiar el email">{{ . }}</button>
         {{- end }}
         {{- partial "social_icons.html" (dict "align" "") }}
     </div>
@@ -192,48 +194,37 @@
 
 <script>
     (function () {
-        // Aparición progresiva de las secciones al hacer scroll
-        var revealables = document.querySelectorAll('.vg-reveal');
-        if (!('IntersectionObserver' in window)) {
-            revealables.forEach(function (el) { el.classList.add('vg-in'); });
-        } else {
-            var observer = new IntersectionObserver(function (entries) {
-                entries.forEach(function (entry) {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('vg-in');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
-            revealables.forEach(function (el) { observer.observe(el); });
-        }
-
-        // Chips del stack: abren una tarjeta con el detalle de la herramienta
-        var chips = document.querySelectorAll('.vg-chip');
-        var panels = document.getElementById('vg-stack-panels');
-        if (chips.length && panels) {
-            var tools = panels.querySelectorAll('.vg-tool');
-            var close = function () {
-                chips.forEach(function (c) { c.setAttribute('aria-expanded', 'false'); });
-                tools.forEach(function (t) { t.classList.remove('is-open'); });
-                panels.classList.remove('is-open');
-            };
-
-            chips.forEach(function (chip) {
-                chip.addEventListener('click', function () {
-                    var wasOpen = chip.getAttribute('aria-expanded') === 'true';
-                    var target = document.getElementById(chip.dataset.target);
-                    close();
-                    if (!wasOpen && target) {
-                        chip.setAttribute('aria-expanded', 'true');
-                        target.classList.add('is-open');
-                        panels.classList.add('is-open');
-                    }
+        // Pop-ups de las tarjetas. Se abren con command="show-modal"; donde el
+        // navegador todavía no lo soporta, se abre con showModal().
+        if (!('commandForElement' in HTMLButtonElement.prototype)) {
+            document.querySelectorAll('button[command="show-modal"][commandfor]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var d = document.getElementById(b.getAttribute('commandfor'));
+                    if (d && !d.open) { d.showModal(); }
                 });
             });
+        }
 
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') { close(); }
+        // Cerrar tocando afuera donde no existe closedby="any" (Safari)
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            var outside = function (e, d) {
+                var r = d.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            document.querySelectorAll('dialog[closedby="any"]').forEach(function (d) {
+                var pressedOutside = false;
+                d.addEventListener('pointerdown', function (e) { pressedOutside = outside(e, d); });
+                d.addEventListener('pointerup', function (e) { if (pressedOutside && outside(e, d)) { d.close(); } });
+            });
+        }
+
+        // Pausar / reanudar el carrusel del stack
+        var marquee = document.querySelector('[data-vg-marquee]');
+        if (marquee) {
+            var toggle = marquee.querySelector('[data-vg-marquee-toggle]');
+            toggle.addEventListener('click', function () {
+                var paused = marquee.classList.toggle('is-paused');
+                toggle.textContent = paused ? 'Reanudar' : 'Pausar';
             });
         }
 

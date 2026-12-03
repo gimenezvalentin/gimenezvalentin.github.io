@@ -1,11 +1,27 @@
-{{- /* Marca que hay JS disponible: las animaciones de scroll sólo se aplican
-       en ese caso, para que el contenido nunca quede invisible. */ -}}
-<script>document.documentElement.classList.add('vg-js');</script>
+{{- /* El sitio tiene modo claro y oscuro: el navegador adapta scrollbars y
+       controles desde el primer pintado. */ -}}
+<meta name="color-scheme" content="light dark">
 
-{{- /* Tipografías del sistema de diseño */}}
+{{- /* PaperMod elige el tema una sola vez al cargar. Si el visitante no lo
+       cambió a mano, se sigue al sistema también cuando cambia en vivo. */}}
+<script>
+    (function () {
+        var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+        if (!mq) { return; }
+        var follow = function (e) {
+            if (!localStorage.getItem('pref-theme')) {
+                document.documentElement.dataset.theme = e.matches ? 'dark' : 'light';
+            }
+        };
+        if (mq.addEventListener) { mq.addEventListener('change', follow); }
+        else if (mq.addListener) { mq.addListener(follow); }
+    })();
+</script>
+
+{{- /* Tipografías: Sora para leer, Fira Code para los detalles */}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&family=Fira+Code:wght@400;500&display=swap">
 
 {{- /* Hoja de estilos propia: minificada y con hash para poder cachearla */}}
 {{- with resources.Get "css/extended.css" }}

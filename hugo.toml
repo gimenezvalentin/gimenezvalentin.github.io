@@ -1,7 +1,7 @@
 baseURL = "https://gimenezvalentin.github.io/"
 locale = "es-AR"
 defaultContentLanguage = "es"
-title = "Portfolio | Valentin Gimenez"
+title = "Valentín Gimenez"
 theme = "PaperMod"
 enableRobotsTXT = true
 
@@ -14,106 +14,179 @@ disableKinds = ["taxonomy", "term", "rss"]
     env = "production"
     defaultTheme = "auto"      # "light", "dark" o "auto" (sigue la preferencia del sistema)
     disableThemeToggle = false # el visitante puede cambiar de tema
-    description = "Portfolio de Valentín Gimenez: programador Python y mentor técnico en automatización e IA aplicada a los procesos de trabajo. Agentes de IA y workflows con Claude Cowork, Copilot Studio, Power Automate, ChatGPT Work y n8n."
+    description = "Valentín Gimenez: programador Python y mentor técnico en automatización e IA aplicada a los procesos de trabajo. Agentes de IA y workflows con n8n, Power Automate, Copilot Studio, Claude Cowork y ChatGPT Work."
     keywords = ["Valentin Gimenez", "automatización", "agentes de IA", "n8n", "Power Automate", "Copilot Studio", "Claude Cowork", "Python", "análisis de datos"]
-    images = ["images/image_cv.jpeg"]  # imagen usada al compartir el link en redes
 
     [params.label]
         text = "Valentín Gimenez"  # texto del logo en la barra superior
 
     # ----------------------------------------------------------------------
-    # Portada
+    # Presentación (texto en primera persona, admite **negrita** y [links](url))
     # ----------------------------------------------------------------------
-    [params.hero]
-        eyebrow = "Automatización · IA · Python"
-        greeting = "Hola, soy"
-        name = "Valentín Gimenez"
-        role = "Programador Python · Mentor técnico en automatización e IA aplicada a los procesos de trabajo"
-        pitch = "Diseño y construyo Agentes de IA y workflows eficientes, estables y escalables, para llevar la IA del experimento al proceso real de trabajo."
-        image = "images/image_cv.jpeg"
-        availability = "Disponible para proyectos"
-        focus = [
-            "Agentes de IA",
-            "Workflows escalables",
-            "Mentoría técnica",
-            "Análisis de datos",
+    [params.intro]
+        kicker = "const perfil = \"IA aplicada\""   # línea en código arriba del saludo
+        greeting = "Hola, soy Valentín."
+        paragraphs = [
+            "Trabajo automatizando procesos y armando agentes de IA que la gente usa en su día a día. Hoy acompaño a equipos como **mentor técnico en automatización e IA**: los ayudo a pasar de \"probamos un chat\" a un workflow que funciona todos los días sin que nadie lo tenga que empujar.",
+            "Antes de programar pasé varios años en e-commerce y logística, liderando equipos y peleándome con procesos manuales. Eso me dejó una obsesión: si una tarea se repite, se puede automatizar. Estudio la Tecnicatura en Inteligencia Artificial en la FCEIA (UNR) y vivo en Rosario.",
         ]
+        now = "Automation AI Mentor en Teamcubation"
 
     # ----------------------------------------------------------------------
-    # Stack de IA y automatización
-    # ----------------------------------------------------------------------
-    [params.stack]
-        eyebrow = "IA y automatización"
-        title = "Stack y herramientas principales"
-        lead = "Mentor técnico en **automatización e IA aplicada a los procesos de trabajo**. Creación de Agentes de IA y workflows eficientes, estables y escalables."
-
-        [[params.stack.tools]]
-            name = "Claude Cowork"
-            description = "Agentes de IA sobre el trabajo real del equipo: tareas de varios pasos, documentos y contexto propio."
-            tag = "Agentes"
-        [[params.stack.tools]]
-            name = "Copilot Studio"
-            description = "Copilotos y agentes conversacionales integrados al ecosistema Microsoft 365."
-            tag = "Agentes"
-        [[params.stack.tools]]
-            name = "Power Automate"
-            description = "Automatización de procesos internos y flujos entre aplicaciones corporativas."
-            tag = "Workflows"
-        [[params.stack.tools]]
-            name = "ChatGPT Work"
-            description = "IA aplicada al trabajo diario: asistentes, prompts y tareas asistidas por modelos."
-            tag = "IA aplicada"
-        [[params.stack.tools]]
-            name = "n8n"
-            description = "Orquestación de workflows e integraciones entre APIs y servicios, con lógica a medida."
-            tag = "Workflows"
-
-    # ----------------------------------------------------------------------
-    # Proyectos
+    # Proyectos: tarjetas. Cada una abre un pop-up con problema, qué hice y
+    # resultado.
     # ----------------------------------------------------------------------
     [params.projects]
-        eyebrow = "Trabajo"
         title = "Proyectos"
-        lead = "Una selección de trabajos en datos, visión por computadora y algoritmos."
+        lead = "Algunas cosas que construí, contadas como casos: qué problema había, qué hice y qué salió."
 
         [[params.projects.items]]
-            name = "Análisis de datos con Pandas — Línea 144"
-            description = "Exploración y análisis de los llamados a la Línea 144 con Python y Pandas."
-            tag = "Python · Pandas"
+            name = "Generador de imágenes con IA"
+            kind = "Proyecto personal"
+            problem = "Generar imágenes con IA a mano es lento y después hay que ordenarlas una por una."
+            work = "Armé un flujo que corre desde la terminal de Linux dentro de contenedores Docker: genera las imágenes y una segunda IA las etiqueta para clasificarlas automáticamente."
+            result = "Un pipeline reproducible que se levanta con un comando y entrega las imágenes ya clasificadas."
+            tech = ["Python", "Docker", "Linux / Bash"]
+            url = ""
+        [[params.projects.items]]
+            name = "Análisis de datos con Pandas: Línea 144"
+            kind = "Análisis de datos"
+            problem = "Un dataset público y real de llamados a la Línea 144, con datos sucios y difíciles de leer tal como vienen."
+            work = "Limpié y procesé el dataset con Pandas, calculé las estadísticas clave y armé visualizaciones para que los números se entiendan de un vistazo."
+            result = "Un notebook que cuenta qué dicen los datos, listo para abrir y correr en Colab."
+            tech = ["Python", "Pandas"]
             url = "https://colab.research.google.com/drive/1_L0h9xh2kAxrzZzP-BorO5Wq6ZwX6aif"
+            linkText = "Ver notebook"
         [[params.projects.items]]
-            name = "Clasificador de imágenes con IA (YOLO)"
-            description = "Detección y clasificación de imágenes con YOLO como trabajo integrador."
-            tag = "Visión por computadora"
+            name = "Clasificador de imágenes con YOLO"
+            kind = "Trabajo integrador · Facultad"
+            problem = "Detectar y clasificar objetos en imágenes de forma automática."
+            work = "Trabajo en equipo: usamos un modelo YOLO para detectar y clasificar imágenes, con OpenCV para el procesamiento."
+            result = "Un clasificador funcionando de punta a punta, con el código publicado en GitLab."
+            tech = ["Python", "OpenCV", "YOLO"]
             url = "https://gitlab.com/gimenezvalentin99/tp-entorno-2024-c-3-bousono-gimenez"
+            linkText = "Ver código"
         [[params.projects.items]]
-            name = "Grafos dirigidos + BFS"
-            description = "Implementación de grafos dirigidos y recorrido en anchura sobre casos prácticos."
-            tag = "Algoritmos"
+            name = "Grafos dirigidos y búsqueda en anchura"
+            kind = "Algoritmos"
+            problem = "Modelar relaciones entre elementos y encontrar caminos entre ellos."
+            work = "Implementé grafos dirigidos y no dirigidos con sus estructuras asociadas, y el recorrido BFS aplicado a casos prácticos."
+            result = "Una implementación propia, sin librerías de grafos, para entender qué pasa por debajo."
+            tech = ["Python", "Algoritmos de búsqueda"]
             url = "https://colab.research.google.com/drive/1i86ASFEyFCA7pSn6WLUzl34mBzJbM9Pv"
+            linkText = "Ver notebook"
 
     # ----------------------------------------------------------------------
-    # Currículum
-    #
-    # Para publicarlo: copiar el PDF en  static/cv/  con el nombre indicado
-    # en "file". El botón de descarga aparece solo cuando el archivo existe;
-    # mientras tanto se muestra el estado "a pedido" con un mailto.
+    # Stack: carrusel de logos. "icon" es el nombre del archivo en
+    # assets/icons/ (sin .svg). Sin icono, se muestra solo el nombre.
+    # ----------------------------------------------------------------------
+    [params.stack]
+        title = "Stack"
+        lead = "Con lo que trabajo todos los días."
+        extra = "También: orquestación de agentes (skills, orquestadores y subagentes) y algoritmos de búsqueda (BFS, DFS, UCS, GBFS y A*)."
+
+        [[params.stack.rows]]
+            label = "IA y automatización"
+            items = [
+                { name = "Claude Cowork", icon = "claude" },
+                { name = "ChatGPT Work", icon = "openai" },
+                { name = "Copilot Studio", icon = "copilot" },
+                { name = "LangChain", icon = "langchain" },
+                { name = "Eve · Vercel", icon = "vercel" },
+                { name = "SDKs de IA", icon = "sdk" },
+                { name = "n8n", icon = "n8n" },
+                { name = "Power Automate", icon = "powerautomate" },
+            ]
+        [[params.stack.rows]]
+            label = "Código y datos"
+            items = [
+                { name = "Python", icon = "python" },
+                { name = "FastAPI", icon = "fastapi" },
+                { name = "Pandas", icon = "pandas" },
+                { name = "OpenCV", icon = "opencv" },
+                { name = "YOLO", icon = "ultralytics" },
+                { name = "PostgreSQL", icon = "postgresql" },
+                { name = "SQL Server", icon = "microsoftsqlserver" },
+                { name = "Docker", icon = "docker" },
+                { name = "Linux", icon = "linux" },
+                { name = "Bash", icon = "gnubash" },
+                { name = "Postman", icon = "postman" },
+            ]
+
+    # ----------------------------------------------------------------------
+    # Recorrido: cada tarjeta abre un pop-up con "details" y "tools".
+    # ----------------------------------------------------------------------
+    [[params.timeline]]
+        when = "2026 – hoy"
+        what = "Automation AI Mentor"
+        where = "Teamcubation · remoto"
+        note = "Mentoría técnica en automatización e IA aplicada a procesos de trabajo."
+        current = true
+        details = [
+            "Acompaño a equipos como mentor técnico en automatización e IA aplicada a sus procesos de trabajo.",
+            "Diseño y creo agentes de IA y workflows eficientes, estables y escalables.",
+            "Paso de pruebas sueltas con un chat a flujos que corren todos los días.",
+        ]
+        tools = ["Claude Cowork", "Copilot Studio", "Power Automate", "ChatGPT Work", "n8n"]
+    [[params.timeline]]
+        when = "2025 – 2026"
+        what = "Especialista en E-commerce"
+        where = "Punta Toledo S.A."
+        note = "Automatizaciones con software e IA para procesos operativos, catálogo y métricas de venta."
+        details = [
+            "Implementé automatizaciones con software e IA para optimizar procesos operativos.",
+            "Gestioné el catálogo digital y los canales de venta online.",
+            "Analicé métricas de venta (KPIs) para tomar decisiones.",
+        ]
+        tools = ["Mercado Libre", "IA aplicada", "KPIs"]
+    [[params.timeline]]
+        when = "2021 – 2025"
+        what = "Supervisor de Depósito y Logística"
+        where = "Cecchini · ventas online"
+        note = "Equipos de hasta 15 personas, sistemas de gestión y plataformas de e-commerce."
+        details = [
+            "Lideré equipos de hasta 15 personas.",
+            "Administré sistemas de gestión comercial y plataformas de e-commerce.",
+            "Planifiqué la operación para fechas comerciales clave.",
+        ]
+        tools = ["Mercado Libre", "Producteca", "VTEX"]
+    [[params.timeline]]
+        when = "En curso"
+        what = "Tecnicatura en Inteligencia Artificial"
+        where = "FCEIA · UNR"
+        note = "Python, estructuras de datos, algoritmos de búsqueda y visión artificial."
+        details = [
+            "Programación en Python: orientación a objetos, recursión y análisis de complejidad.",
+            "Estructuras de datos y algoritmos de búsqueda: BFS, DFS, UCS, GBFS y A*.",
+            "Certificación en n8n: Teamcubation BoosterAI, Automatización con n8n e IA (2026).",
+            "E-commerce: Logística y distribución, Capacitarse UBA (2022).",
+        ]
+        tools = ["Python", "Pandas", "OpenCV", "YOLO"]
+
+    # ----------------------------------------------------------------------
+    # Currículum: el link de descarga aparece solo si el archivo existe en static/
     # ----------------------------------------------------------------------
     [params.cv]
-        eyebrow = "Currículum"
-        title = "Mi CV"
         file = "/cv/Valentin_Gimenez_CV_Programacion_IA_2.pdf"
-        availableTitle = "Currículum en PDF"
-        availableText = "Experiencia, formación y herramientas, en un PDF listo para descargar."
-        pendingTitle = "Currículum a pedido"
-        pendingText = "Estoy actualizando la versión en PDF. Mientras tanto te lo envío por email en el momento."
 
     # ----------------------------------------------------------------------
     # Contacto
     # ----------------------------------------------------------------------
     [params.contact]
         title = "Hablemos"
-        lead = "Si tenés un proceso que se puede automatizar o te interesa mi perfil, escribime."
+        lead = "Si tenés un proceso que se puede automatizar o te interesa mi perfil, escribime. Respondo rápido."
+
+    # ----------------------------------------------------------------------
+    # Agente de IA. "endpoint" es la URL del worker de Cloudflare (ver worker/).
+    # Mientras esté vacío, el chat no se muestra.
+    # ----------------------------------------------------------------------
+    [params.chat]
+        endpoint = "https://portfolio-chat.gimenezvalentin99.workers.dev"
+        suggestions = [
+            "¿Qué hace en Teamcubation?",
+            "¿Con qué herramientas automatiza?",
+            "¿Qué proyectos hizo?",
+        ]
 
     # ----------------------------------------------------------------------
     # Redes
@@ -132,20 +205,20 @@ disableKinds = ["taxonomy", "term", "rss"]
 # Menú de navegación (ancla a las secciones de la portada)
 # --------------------------------------------------------------------------
 [[menu.main]]
+    identifier = "proyectos"
+    name = "Proyectos"
+    url = "/#proyectos"
+    weight = 30
+[[menu.main]]
     identifier = "stack"
     name = "Stack"
     url = "/#stack"
     weight = 10
 [[menu.main]]
-    identifier = "cv"
-    name = "CV"
-    url = "/#cv"
+    identifier = "recorrido"
+    name = "Recorrido"
+    url = "/#recorrido"
     weight = 20
-[[menu.main]]
-    identifier = "proyectos"
-    name = "Proyectos"
-    url = "/#proyectos"
-    weight = 30
 [[menu.main]]
     identifier = "contacto"
     name = "Contacto"

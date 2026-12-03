@@ -1,0 +1,64 @@
+{{- /* Agente de IA del portfolio. Solo se muestra si hay un endpoint configurado
+       en hugo.toml (params.chat.endpoint), es decir, cuando el worker ya está
+       desplegado. La API key nunca llega al navegador. */ -}}
+{{- with site.Params.chat }}
+{{- if and .endpoint $.IsHome }}
+{{- $email := "" }}
+{{- range site.Params.socialIcons }}{{ if eq (lower .name) "email" }}{{ $email = strings.TrimPrefix "mailto:" .url }}{{ end }}{{ end }}
+<div class="vg-chat" data-vg-chat data-endpoint="{{ .endpoint }}" data-email="{{ $email }}">
+    <button type="button" class="vg-chat__toggle" aria-expanded="false" aria-controls="vg-chat-panel" aria-label="Hablá con mi agente de IA">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>Hablá con mi agente de IA</span>
+    </button>
+
+    <section class="vg-chat__panel" id="vg-chat-panel" role="dialog" aria-label="Agente de IA de Valentín" hidden>
+        <header class="vg-chat__head">
+            <div>
+                <p class="vg-chat__title">Agente de IA</p>
+                <p class="vg-chat__subtitle">Responde sobre mi experiencia y proyectos</p>
+            </div>
+            <button type="button" class="vg-chat__icon" data-vg-chat-reset title="Nueva conversación" aria-label="Nueva conversación">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                    <path d="M3 3v5h5" />
+                </svg>
+            </button>
+            <button type="button" class="vg-chat__icon" data-vg-chat-close title="Cerrar" aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                </svg>
+            </button>
+        </header>
+
+        <div class="vg-chat__log" data-vg-chat-log aria-live="polite">
+            <p class="vg-msg vg-msg--bot">¡Hola! Soy el agente de IA de Valentín. Preguntame lo que quieras sobre su experiencia, sus proyectos o las herramientas que usa.</p>
+        </div>
+
+        {{- with .suggestions }}
+        <div class="vg-chat__suggestions" data-vg-chat-suggestions>
+            {{- range . }}<button type="button" class="vg-ask__chip" data-question="{{ . }}">{{ . }}</button>{{ end }}
+        </div>
+        {{- end }}
+
+        <form class="vg-chat__form" data-vg-chat-form>
+            <input class="vg-chat__input" type="text" maxlength="500" autocomplete="off" placeholder="Escribí tu pregunta…" aria-label="Tu pregunta" required>
+            <button class="vg-chat__send" type="submit" aria-label="Enviar">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                </svg>
+            </button>
+        </form>
+        <p class="vg-chat__note">Responde a partir de mi CV y de este sitio. Puede equivocarse.</p>
+    </section>
+</div>
+
+{{- with resources.Get "js/chat.js" }}
+{{- $js := . | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- end }}
+{{- end }}
+{{- end }}

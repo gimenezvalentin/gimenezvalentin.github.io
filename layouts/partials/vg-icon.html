@@ -1,0 +1,5 @@
+{{- /* Logo SVG en línea desde assets/icons/<nombre>.svg. Hereda el color del
+       texto (currentColor) y es decorativo: el nombre va al lado en texto. */ -}}
+{{- with resources.Get (printf "icons/%s.svg" .) -}}
+{{- .Content | replaceRE `<title>[^<]*</title>` "" | replaceRE ` role="img"` "" | replaceRE `^\s*<svg ` `<svg aria-hidden="true" focusable="false" width="18" height="18" ` | safeHTML -}}
+{{- end -}}
