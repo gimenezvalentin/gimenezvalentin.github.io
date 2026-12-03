@@ -1,0 +1,41 @@
+# Worker del asistente del portfolio.
+#
+# Guarda la API key de Gemini como secreto (nunca llega al navegador) y solo
+# acepta pedidos desde el sitio. Para publicarlo, desde esta carpeta:
+#
+#   npx wrangler login
+#   npx wrangler secret put GEMINI_API_KEY    (key de https://aistudio.google.com)
+#   npx wrangler deploy
+#
+# Después copiar la URL que muestra (https://portfolio-chat.<cuenta>.workers.dev)
+# en hugo.toml -> [params.chat] endpoint.
+#
+# Para probarlo local: crear worker/.dev.vars con  GEMINI_API_KEY=...  y correr
+# npx wrangler dev  (queda en http://localhost:8787).
+
+name = "portfolio-chat"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Permite importar knowledge.md como texto
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+[vars]
+# Modelos en orden de preferencia, separados por coma. Si el primero está
+# saturado o sin cuota, el worker prueba el siguiente. Los "-latest" son alias
+# que Google mantiene apuntando a la versión vigente.
+GEMINI_MODEL = "gemini-flash-latest,gemini-flash-lite-latest,gemini-3.8-flash"
+# Orígenes que pueden usar el chat, separados por coma
+ALLOWED_ORIGINS = "https://gimenezvalentin.github.io,http://localhost:1313"
+
+# Límite por visitante: 10 preguntas por minuto
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
